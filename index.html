@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Blue Photo Booth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <main class="container">
+
+    <!-- หน้า 1: เลือกจำนวนรูป -->
+    <section id="screen-template" class="screen">
+      <header class="header">
+        <div class="brand-badge">PHOTO BOOTH STUDIO</div>
+        <h1>Blue Photo Booth</h1>
+        <p>เลือกแบบจำนวนรูปที่ต้องการถ่าย แล้วมาสนุกกันเลย ✨</p>
+      </header>
+
+      <div class="template-grid">
+        <button type="button" class="template-card" data-count="6" data-layout="2x3">
+          <div class="template-preview preview-2x3">
+            <span></span><span></span>
+            <span></span><span></span>
+            <span></span><span></span>
+          </div>
+          <div class="template-label">
+            <strong>6 รูป (2×3)</strong>
+            <small>ซ้าย 3 รูป · ขวา 3 รูป</small>
+          </div>
+        </button>
+
+        <button type="button" class="template-card" data-count="3" data-layout="1x3">
+          <div class="template-preview preview-1x3">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="template-label">
+            <strong>3 รูป (1×3)</strong>
+            <small>เรียงแนวตั้ง 3 รูป</small>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- หน้า 2: กล้องถ่ายรูป -->
+    <section id="screen-camera" class="screen hidden">
+      <div class="camera-header">
+        <button type="button" id="btn-back-template" class="btn-secondary">← เปลี่ยนแบบ</button>
+        <div id="pose-message">เตรียมพร้อม!</div>
+        <button type="button" id="btn-switch-camera" class="btn-secondary">สลับกล้อง</button>
+      </div>
+
+      <div class="camera-wrapper">
+        <video id="video" autoplay playsinline muted></video>
+        <div id="camera-error" class="hidden"></div>
+        <div id="countdown"></div>
+        <div id="flash-effect"></div>
+      </div>
+
+      <div class="camera-controls">
+        <button type="button" id="btn-start-shoot" class="btn-primary">เริ่มถ่ายรูป (นับถอยหลัง 5 วิ)</button>
+      </div>
+    </section>
+
+    <!-- หน้า 3: เลือกโทนภาพ กรอบรูป และสติ๊กเกอร์ -->
+    <section id="screen-filter" class="screen hidden">
+      <header class="editor-header">
+        <h2>ตกแต่งรูปของคุณ</h2>
+        <p class="editor-sub">เลือกโทนสี · กรอบรูป 20 สไตล์ (8 กรอบทั่วโลกแบบจัดเต็ม) · ลากวางสติ๊กเกอร์ได้อิสระ</p>
+      </header>
+
+      <div class="canvas-wrapper">
+        <canvas id="photo-canvas"></canvas>
+      </div>
+
+      <!-- แถบเครื่องมือสติ๊กเกอร์ที่เลือกอยู่ -->
+      <div id="sticker-toolbar" class="sticker-toolbar hidden">
+        <span class="toolbar-label">สติ๊กเกอร์ที่เลือก:</span>
+        <button type="button" id="btn-sticker-smaller" class="tool-btn" title="ย่อ">− ย่อ</button>
+        <button type="button" id="btn-sticker-larger" class="tool-btn" title="ขยาย">+ ขยาย</button>
+        <button type="button" id="btn-sticker-duplicate" class="tool-btn" title="ทำซ้ำ">⧉ ทำซ้ำ</button>
+        <button type="button" id="btn-sticker-delete" class="tool-btn tool-danger" title="ลบ">✕ ลบ</button>
+      </div>
+
+      <!-- แท็บสลับเครื่องมือ -->
+      <div class="editor-tabs">
+        <button type="button" class="tab-btn active" data-tab="filter">🎨 โทนสี</button>
+        <button type="button" class="tab-btn" data-tab="frame">🖼️ กรอบรูป (20)</button>
+        <button type="button" class="tab-btn" data-tab="sticker">✨ สติ๊กเกอร์ (42)</button>
+      </div>
+
+      <!-- แผง 1: โทนสี -->
+      <div id="panel-filter" class="editor-panel">
+        <div class="filter-bar">
+          <button type="button" class="filter-btn active" data-filter="normal">ปกติ</button>
+          <button type="button" class="filter-btn" data-filter="bw">ขาว-ดำ</button>
+          <button type="button" class="filter-btn" data-filter="vintage">วินเทจ</button>
+          <button type="button" class="filter-btn" data-filter="cool">โทนฟ้า</button>
+          <button type="button" class="filter-btn" data-filter="bright">สดใส</button>
+        </div>
+      </div>
+
+      <!-- แผง 2: กรอบรูป 20 แบบ -->
+      <div id="panel-frame" class="editor-panel hidden">
+        <div id="frame-grid" class="frame-grid"></div>
+      </div>
+
+      <!-- แผง 3: สติ๊กเกอร์ -->
+      <div id="panel-sticker" class="editor-panel hidden">
+        <p class="sticker-hint">กดสติ๊กเกอร์เพื่อเพิ่มลงรูป จากนั้นลากวาง ย่อ/ขยาย ทำซ้ำ หรือลบได้เลย</p>
+        <div id="sticker-grid" class="sticker-grid"></div>
+      </div>
+
+      <div class="action-buttons">
+        <button type="button" id="btn-to-result" class="btn-primary">ถัดไป (รับรูป &amp; QR Code) →</button>
+      </div>
+    </section>
+
+    <!-- หน้า 4: สรุปผล & QR Code -->
+    <section id="screen-result" class="screen hidden">
+      <h2>ถ่ายเสร็จแล้ว! 🎉</h2>
+
+      <div class="result-layout">
+        <div class="result-photo-box">
+          <img id="final-photo" alt="รูปถ่ายโฟโต้บูทของคุณ">
+        </div>
+
+        <div class="result-qr-box">
+          <h3>สแกนเพื่อรับรูปเข้ามือถือ</h3>
+          <p id="qr-status">กำลังสร้าง QR Code...</p>
+          <div id="qrcode-container"></div>
+
+          <div class="action-buttons result-actions">
+            <button type="button" id="btn-download" class="btn-primary">ดาวน์โหลดรูป (PNG)</button>
+            <button type="button" id="btn-retake" class="btn-secondary">ถ่ายใหม่อีกรอบ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="./script.js?v=8"></script>
+</body>
+</html>
